@@ -45,6 +45,31 @@ Disputes. You and Loopcast agree that any dispute will be resolved by binding ar
 
 Contact. Write to us through the help page if you have questions. We usually reply in two working days.`;
 
+/** The same kind of bad lease, written in Spanish. */
+export const LEASE_ES = `CONTRATO DE ARRENDAMIENTO DE VIVIENDA
+
+1. PARTES Y VIVIENDA. Este contrato se celebra entre Inmobiliaria Robles y Pinzón ("el Arrendador") y quien firma al pie ("el Arrendatario") respecto de la vivienda situada en la calle Alondra 41, piso 3. Si firman varias personas, todas ellas responden de forma conjunta y solidaria de todas las obligaciones del contrato.
+
+2. DURACIÓN. El contrato comienza el 1 de agosto de 2027 y termina el 31 de julio de 2028. Se renovará automáticamente por otros doce meses, salvo que el Arrendatario avise por escrito con al menos 90 días de antelación al vencimiento.
+
+3. RENTA. El Arrendatario pagará una renta mensual de 1.150 €, dentro de los primeros cinco días de cada mes. Si el pago se retrasa, se aplicará un recargo por demora de 75 €.
+
+4. FIANZA. El Arrendatario entregará una fianza de 1.725 € antes de la entrada. Al finalizar el contrato se descontarán 350 € de la fianza en concepto de limpieza y pintura, con independencia del estado de la vivienda.
+
+5. INCUMPLIMIENTO. Si el Arrendatario deja de pagar una mensualidad, la totalidad de la renta pendiente hasta el final del contrato será inmediatamente exigible. El Arrendador podrá cambiar la cerradura sin necesidad de acudir a los tribunales.
+
+6. ESTADO. El Arrendatario acepta la vivienda tal como está. Serán de su cargo todas las reparaciones, incluidas las de la calefacción, la fontanería y los electrodomésticos.
+
+7. ACCESO. El Arrendador podrá entrar en la vivienda en cualquier momento y sin previo aviso.
+
+8. RESPONSABILIDAD. El Arrendador no será responsable de ninguna lesión ni de los daños que sufran los bienes del Arrendatario, cualquiera que sea su causa.
+
+9. NORMAS. El Arrendador se reserva el derecho de modificar las normas de la casa en cualquier momento. El Arrendatario no podrá subarrendar la vivienda.
+
+10. GASTOS. El Arrendatario pagará todos los honorarios de abogados y las costas judiciales en que incurra el Arrendador para hacer cumplir este contrato.
+
+El Arrendatario mantendrá la vivienda limpia. El suministro de agua está incluido en la renta.`;
+
 /** A lease with ordinary, balanced wording. It exists to check that the app stays quiet when it should. */
 export const FAIR = `LEASE. The Landlord rents the apartment to the Tenant from September 1, 2027 through August 31, 2028. The monthly rent is $980, due on the first of the month. The rent will not change during the term.
 
