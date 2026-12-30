@@ -11,8 +11,9 @@ const count = (t: string, re: RegExp) => (t.match(re) ?? []).length;
 export const guess = (t: string): Type => (count(t, /\b(?:landlord|tenant|lessor|lessee|premises|security deposit|monthly rent)s?\b/gi) > count(t, /\b(?:account|service|website|content|user|app|subscription|platform)s?\b/gi) ? "lease" : "terms");
 const ORDER = { push: 0, ask: 1, know: 2 };
 
-export function check(text: string, type: Type = guess(text)): Report {
-  const all = sentences(text), found = new Map<string, Finding>();
+/** `all` holds the sentences in English. For a translated document, their positions still point at the original. */
+export function check(text: string, type: Type = guess(text), all: Sentence[] = sentences(text)): Report {
+  const found = new Map<string, Finding>();
   const add = (id: string, topic: Topic, s: Sentence, words: string[]) => { const f = found.get(id); if (f) { f.at.push(s); f.words.push(...words); } else found.set(id, { id, title: topic.title, weight: topic.weight, why: topic.why, ask: topic.ask, at: [s], words: [...words] }); };
   for (const s of all) {
     for (const rule of type === "lease" ? LEASE : TERMS) { if (rule.not?.test(s.text)) continue; const m = rule.any.map((re) => re.exec(s.text)).find(Boolean); if (m) add(rule.id, rule, s, []); }
@@ -23,13 +24,16 @@ export function check(text: string, type: Type = guess(text)): Report {
   return { type, sentences: all.length, findings, facts: type === "lease" ? facts(all) : [], missing: type === "lease" ? missing(text) : [] };
 }
 
-const MONEY = /\$\s?\d[\d,]*(?:\.\d\d)?/;
+// Amounts in the main currencies, written before or after the number.
+const AMOUNT = String.raw`(?:(?:[$€£₹¥₩₽₺₫฿₴]|\b(?:Rs\.?|INR|USD|EUR|GBP|CHF|MXN|BRL|R\$))\s?\d[\d,. ]*\d|(?:[$€£₹¥₩₽₺₫฿₴]|\bRs\.?)\s?\d|\b\d[\d,. ]*\d\s?(?:€|£|₹|₽|zł|kr\b|(?:US )?dollars?\b|euros?\b|EUR\b|rupees?\b|pesos?\b|yen\b|yuan\b|rubles?\b|won\b|pounds?\b|reais\b|francs?\b))`;
+const DAY = String.raw`(?:(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}(?:st|nd|rd|th)?,? \d{4}|\d{1,2}(?:st|nd|rd|th)?(?: of)? (?:January|February|March|April|May|June|July|August|September|October|November|December),? \d{4}|\d{1,2}[/.]\d{1,2}[/.]\d{2,4})`;
+const f = (s: string) => new RegExp(s.replaceAll("{$}", AMOUNT).replaceAll("{D}", DAY), "i"), MONEY = f("{$}");
 const LOOK: [string, RegExp, RegExp][] = [
-  ["Rent", /\brent\b/i, /(\$\s?\d[\d,]*(?:\.\d\d)?)(?=[^.]{0,40}(?:per|each|a|every) month|[^.]{0,20}monthly)|(?:monthly rent|rent (?:is|of|shall be|will be)|month(?:ly)?)[^.$]{0,50}(\$\s?\d[\d,]*(?:\.\d\d)?)/i],
-  ["Security deposit", /deposit/i, /(?:security )?deposit[^.$]{0,60}(\$\s?\d[\d,]*(?:\.\d\d)?)|(\$\s?\d[\d,]*(?:\.\d\d)?)[^.$]{0,40}(?:security )?deposit/i],
-  ["Late fee", /late/i, /(\$\s?\d[\d,]*(?:\.\d\d)?(?: (?:per|each|a|every) day)?)/i],
-  ["Starts", /begin|commenc|start|from|term/i, /(?:begin\w*|commenc\w*|start\w*|from)[^.]{0,20}?((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}|\d{1,2}\/\d{1,2}\/\d{2,4})/i],
-  ["Ends", /end|expir|through|until|terminat/i, /(?:end\w*|expir\w*|through|until|terminat\w*|to)[^.]{0,15}?((?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}|\d{1,2}\/\d{1,2}\/\d{2,4})/i],
+  ["Rent", /\brent\b/i, f("({$})(?=[^.]{0,40}(?:per|each|a|every) month|[^.]{0,20}monthly)|(?:monthly rent|rent (?:is|of|shall be|will be)|month(?:ly)?)[^.$]{0,50}?({$})")],
+  ["Security deposit", /deposit|bond/i, f("(?:(?:security )?deposit|\\bbond)[^.$]{0,60}?({$})|({$})[^.$]{0,40}(?:(?:security )?deposit|\\bbond)")],
+  ["Late fee", /late|delay|overdue/i, f("({$}(?: (?:per|each|a|every|for each|for every) day)?)")],
+  ["Starts", /begin|commenc|start|from|term/i, f("(?:begin\\w*|commenc\\w*|start\\w*|from)[^.]{0,20}?({D})")],
+  ["Ends", /end|expir|through|until|terminat/i, f("(?:end\\w*|expir\\w*|through|until|terminat\\w*|to)[^.]{0,15}?({D})")],
   ["Notice to leave", /notice/i, /(?:tenant|lessee|resident|you)\b[^.]{0,120}?((?:at least )?(?:\w+ \()?\d{2}\)? days)(?:'|’)?[^.]{0,30}notice[^.]{0,120}(?:vacat|renew|terminat|leav|mov)|(?:tenant|lessee|resident|you)\b[^.]{0,60}notice[^.]{0,30}?((?:at least )?(?:\w+ \()?\d{2}\)? days)[^.]{0,30}(?:before|prior)/i],
 ];
 function facts(all: Sentence[]): Fact[] {
